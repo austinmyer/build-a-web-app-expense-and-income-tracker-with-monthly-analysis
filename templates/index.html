@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Add Entry</h1>
+<form action="{{ url_for('add_entry') }}" method="post" class="entry-form">
+  <div class="row">
+    <label>Type
+      <select name="entry_type" id="entry_type">
+        <option value="income" {% if values and values.entry_type=='income' %}selected{% endif %}>Income</option>
+        <option value="expense" {% if not values or values.entry_type=='expense' %}selected{% endif %}>Expense</option>
+      </select>
+    </label>
+    <label>Amount
+      <input type="number" name="amount" step="0.01" min="0.01" required value="{{ values.amount if values else '' }}">
+    </label>
+    <label>Date
+      <input type="date" name="date" required value="{{ values.date if values else '' }}">
+    </label>
+    <label>Category
+      <input type="text" name="category" list="category_suggestions" required value="{{ values.category if values else '' }}">
+      <datalist id="category_suggestions">
+        {% for c in income_categories %}
+          <option data-type="income" value="{{ c['name'] }}"></option>
+        {% endfor %}
+        {% for c in expense_categories %}
+          <option data-type="expense" value="{{ c['name'] }}"></option>
+        {% endfor %}
+      </datalist>
+    </label>
+    <label>Description
+      <input type="text" name="description" value="{{ values.description if values else '' }}">
+    </label>
+    <button type="submit" class="btn">Add</button>
+  </div>
+</form>
+
+<h2>Entries</h2>
+<table class="entries">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>Category</th>
+      <th class="right">Amount</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in entries %}
+    <tr>
+      <td>{{ e['date'] }}</td>
+      <td class="{{ e['entry_type'] }}">{{ e['entry_type']|capitalize }}</td>
+      <td>{{ e['category_name'] }}</td>
+      <td class="right">{{ '%.2f'|format(e['amount']) }}</td>
+      <td>{{ e['description'] or '' }}</td>
+      <td>
+        <a class="btn" href="{{ url_for('edit_entry', entry_id=e['id']) }}">Edit</a>
+        <form class="inline" action="{{ url_for('delete_entry', entry_id=e['id']) }}" method="post" onsubmit="return confirmDelete()">
+          <button type="submit" class="btn danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No entries yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

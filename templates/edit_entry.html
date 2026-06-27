@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Edit Entry</h1>
+<form action="{{ url_for('update_entry', entry_id=entry['id']) }}" method="post" class="entry-form">
+  <div class="row">
+    <label>Type
+      <select name="entry_type" id="entry_type">
+        <option value="income" {% if entry['entry_type']=='income' %}selected{% endif %}>Income</option>
+        <option value="expense" {% if entry['entry_type']=='expense' %}selected{% endif %}>Expense</option>
+      </select>
+    </label>
+    <label>Amount
+      <input type="number" name="amount" step="0.01" min="0.01" required value="{{ entry['amount'] }}">
+    </label>
+    <label>Date
+      <input type="date" name="date" required value="{{ entry['date'] }}">
+    </label>
+    <label>Category
+      <input type="text" name="category" list="category_suggestions" required value="{{ entry['category_name'] }}">
+      <datalist id="category_suggestions">
+        {% for c in categories %}
+          <option value="{{ c['name'] }}"></option>
+        {% endfor %}
+      </datalist>
+    </label>
+    <label>Description
+      <input type="text" name="description" value="{{ entry['description'] or '' }}">
+    </label>
+    <button type="submit" class="btn">Save</button>
+    <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
